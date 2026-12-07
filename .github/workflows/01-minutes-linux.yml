@@ -25,4 +25,5 @@ jobs:
       - name: Sleep to consume runner minutes
         run: sleep ${{ inputs.sleep_seconds }}
       - name: Done
-        run: echo "Finished at: $(date -u)"
+        run: |
+          echo "Finished at: $(date -u)"
