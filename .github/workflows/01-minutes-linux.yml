@@ -1,0 +1,28 @@
+name: "01 - Minutes: Linux runner"
+
+on:
+  workflow_dispatch:
+    inputs:
+      sleep_seconds:
+        description: "Seconds to keep the job running (billed per minute, rounded up)"
+        required: true
+        default: "30"
+        type: choice
+        options: ["10", "30", "60", "120", "300"]
+
+permissions:
+  contents: read
+
+jobs:
+  run-minutes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Show run info
+        run: |
+          echo "Runner OS: $RUNNER_OS"
+          echo "Started at: $(date -u)"
+      - name: Sleep to consume runner minutes
+        run: sleep ${{ inputs.sleep_seconds }}
+      - name: Done
+        run: echo "Finished at: $(date -u)"

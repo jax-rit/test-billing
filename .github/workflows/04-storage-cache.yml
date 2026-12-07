@@ -1,0 +1,30 @@
+name: "04 - Storage: Create cache entry"
+
+on:
+  workflow_dispatch:
+    inputs:
+      size_mb:
+        description: "Cache size in MB (random, incompressible data)"
+        required: true
+        default: "1"
+        type: choice
+        options: ["1", "5", "10", "50", "100"]
+
+permissions:
+  contents: read
+
+jobs:
+  cache:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Generate random file
+        run: |
+          mkdir -p cache-data
+          head -c ${{ inputs.size_mb }}M /dev/urandom > cache-data/data.bin
+          ls -lh cache-data
+      - name: Save cache (unique key per run)
+        uses: actions/cache/save@v4
+        with:
+          path: cache-data
+          key: billing-test-${{ inputs.size_mb }}MB-${{ github.run_id }}

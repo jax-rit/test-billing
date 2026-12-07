@@ -1,0 +1,38 @@
+name: "03 - Storage: Upload artifact"
+
+on:
+  workflow_dispatch:
+    inputs:
+      size_mb:
+        description: "Artifact size in MB (random, incompressible data)"
+        required: true
+        default: "1"
+        type: choice
+        options: ["1", "5", "10", "50", "100"]
+      retention_days:
+        description: "Days to retain the artifact (1-90; lower = cheaper)"
+        required: true
+        default: "1"
+        type: choice
+        options: ["1", "3", "7", "30"]
+
+permissions:
+  contents: read
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Generate random file
+        run: |
+          mkdir -p out
+          head -c ${{ inputs.size_mb }}M /dev/urandom > out/billing-test-${{ inputs.size_mb }}MB.bin
+          ls -lh out
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: billing-test-${{ inputs.size_mb }}MB-run${{ github.run_number }}
+          path: out/
+          retention-days: ${{ inputs.retention_days }}
+          compression-level: 0

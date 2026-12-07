@@ -1,0 +1,45 @@
+name: "05 - Cleanup: Delete test artifacts and caches"
+
+on:
+  workflow_dispatch:
+    inputs:
+      delete_artifacts:
+        description: "Delete all billing-test-* artifacts"
+        type: boolean
+        default: true
+      delete_caches:
+        description: "Delete all billing-test-* caches"
+        type: boolean
+        default: true
+
+permissions:
+  actions: write
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+    steps:
+      - name: Delete artifacts
+        if: ${{ inputs.delete_artifacts }}
+        run: |
+          ids=$(gh api --paginate "repos/$REPO/actions/artifacts?per_page=100" \
+            --jq '.artifacts[] | select(.name | startswith("billing-test-")) | .id')
+          for id in $ids; do
+            echo "Deleting artifact $id"
+            gh api -X DELETE "repos/$REPO/actions/artifacts/$id"
+          done
+          echo "Artifacts deleted: $(echo "$ids" | grep -c . || true)"
+      - name: Delete caches
+        if: ${{ inputs.delete_caches }}
+        run: |
+          ids=$(gh api --paginate "repos/$REPO/actions/caches?per_page=100" \
+            --jq '.actions_caches[] | select(.key | startswith("billing-test-")) | .id')
+          for id in $ids; do
+            echo "Deleting cache $id"
+            gh api -X DELETE "repos/$REPO/actions/caches/$id"
+          done
+          echo "Caches deleted: $(echo "$ids" | grep -c . || true)"

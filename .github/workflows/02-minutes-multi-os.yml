@@ -1,0 +1,49 @@
+name: "02 - Minutes: Multi-OS multipliers"
+
+on:
+  workflow_dispatch:
+    inputs:
+      linux:
+        description: "Run on Linux (1x multiplier)"
+        type: boolean
+        default: true
+      windows:
+        description: "Run on Windows (2x multiplier)"
+        type: boolean
+        default: false
+      macos:
+        description: "Run on macOS (10x multiplier)"
+        type: boolean
+        default: false
+      sleep_seconds:
+        description: "Seconds each job sleeps"
+        required: true
+        default: "10"
+        type: choice
+        options: ["5", "10", "30", "60"]
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    if: ${{ inputs.linux }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: sleep ${{ inputs.sleep_seconds }} && echo "Linux done"
+
+  windows:
+    if: ${{ inputs.windows }}
+    runs-on: windows-latest
+    timeout-minutes: 5
+    steps:
+      - shell: pwsh
+        run: Start-Sleep -Seconds ${{ inputs.sleep_seconds }}; Write-Output "Windows done"
+
+  macos:
+    if: ${{ inputs.macos }}
+    runs-on: macos-latest
+    timeout-minutes: 5
+    steps:
+      - run: sleep ${{ inputs.sleep_seconds }} && echo "macOS done"
